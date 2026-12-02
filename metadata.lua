@@ -1,7 +1,7 @@
 PLUGIN = {
     name = "mise-postgres-binary",
     author = "kyleking",
-    version = "0.3.6",
+    version = "0.3.7",
     license = "MIT",
     description = "mise backend plugin for PostgreSQL binaries from theseus-rs/postgresql-binaries",
     source_url = "https://github.com/kyleking/mise-postgres-binary",

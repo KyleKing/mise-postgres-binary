@@ -1,3 +1,9 @@
+## 0.3.7 (2026-12-02)
+
+### Fix
+
+- **ci**: pass GITHUB_TOKEN into docker test containers
+
 ## 0.3.6 (2026-12-02)
 
 ### Fix
