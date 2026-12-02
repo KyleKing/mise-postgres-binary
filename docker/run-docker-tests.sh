@@ -7,6 +7,8 @@
 #   ./docker/run-docker-tests.sh alpine    # Run all Alpine targets
 #   ./docker/run-docker-tests.sh arm64     # Run ARM64 tests (requires QEMU or ARM host)
 #   ./docker/run-docker-tests.sh ci        # Run minimal CI targets
+#
+# Export GITHUB_TOKEN to avoid anonymous GitHub API rate limits (optional).
 
 set -euo pipefail
 
@@ -38,7 +40,7 @@ build_and_test_group() {
     local failed=0
     for target in "${targets[@]}"; do
         echo "--- Testing: $target ---"
-        if docker run --rm "mise-postgres-${target}"; then
+        if docker run --rm -e GITHUB_TOKEN "mise-postgres-${target}"; then
             echo "PASS: $target"
         else
             echo "FAIL: $target"

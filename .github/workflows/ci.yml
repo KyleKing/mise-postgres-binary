@@ -181,7 +181,9 @@ jobs:
           load: true
 
       - name: Test ${{ matrix.target }}
-        run: docker run --rm mise-postgres-${{ matrix.target }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: docker run --rm -e GITHUB_TOKEN mise-postgres-${{ matrix.target }}
 
   test-windows:
     name: Test (Windows)

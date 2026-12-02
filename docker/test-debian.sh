@@ -1,8 +1,11 @@
 #!/bin/bash
 set -euo pipefail
 
-# Read GITHUB_TOKEN from secret mount if available
-export GITHUB_TOKEN=$(cat /run/secrets/github_token 2>/dev/null || true)
+# Prefer GITHUB_TOKEN from the environment, else the build secret mount
+if [ -z "${GITHUB_TOKEN:-}" ]; then
+    GITHUB_TOKEN="$(cat /run/secrets/github_token 2>/dev/null || true)"
+fi
+export GITHUB_TOKEN
 
 echo "=== Testing mise-postgres-binary on Debian (glibc) ==="
 echo "Platform: $(uname -s) $(uname -m)"
