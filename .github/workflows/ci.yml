@@ -33,9 +33,12 @@ jobs:
           newest=$(jq -r '.newest' scripts/postgres-versions.json)
           middle=$(jq -r '.middle' scripts/postgres-versions.json)
           oldest=$(jq -r '.oldest' scripts/postgres-versions.json)
-          echo "oldest_version=$oldest" >> "$GITHUB_OUTPUT"
-          echo "docker_targets=$(docker buildx bake -f docker/docker-bake.hcl --print ci 2>/dev/null | jq -c '.group.ci.targets')" >> "$GITHUB_OUTPUT"
-          echo "pg_versions=[\"$newest\", \"$middle\", \"$oldest\"]" >> "$GITHUB_OUTPUT"
+          docker_targets=$(docker buildx bake -f docker/docker-bake.hcl --print ci 2>/dev/null | jq -c '.group.ci.targets')
+          {
+            echo "oldest_version=$oldest"
+            echo "docker_targets=$docker_targets"
+            echo "pg_versions=[\"$newest\", \"$middle\", \"$oldest\"]"
+          } >> "$GITHUB_OUTPUT"
 
   lint:
     name: Lint
