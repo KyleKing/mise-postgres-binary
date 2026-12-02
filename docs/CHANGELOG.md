@@ -1,3 +1,9 @@
+## 0.3.4 (2026-12-02)
+
+### Fix
+
+- **ci**: derive docker bake targets and CI matrix from the pinned versions
+
 ## 0.3.3 (2026-11-06)
 
 ### Fix
