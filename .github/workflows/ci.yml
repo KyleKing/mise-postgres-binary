@@ -22,6 +22,7 @@ jobs:
     name: Load versions
     runs-on: ubuntu-latest
     outputs:
+      docker_targets: ${{ steps.versions.outputs.docker_targets }}
       oldest_version: ${{ steps.versions.outputs.oldest_version }}
       pg_versions: ${{ steps.versions.outputs.pg_versions }}
     steps:
@@ -33,6 +34,7 @@ jobs:
           middle=$(jq -r '.middle' scripts/postgres-versions.json)
           oldest=$(jq -r '.oldest' scripts/postgres-versions.json)
           echo "oldest_version=$oldest" >> "$GITHUB_OUTPUT"
+          echo "docker_targets=$(docker buildx bake -f docker/docker-bake.hcl --print ci 2>/dev/null | jq -c '.group.ci.targets')" >> "$GITHUB_OUTPUT"
           echo "pg_versions=[\"$newest\", \"$middle\", \"$oldest\"]" >> "$GITHUB_OUTPUT"
 
   lint:
@@ -153,13 +155,13 @@ jobs:
 
   test-docker:
     name: Test Docker (${{ matrix.target }})
-    needs: lint
+    needs: [lint, setup]
     timeout-minutes: 20
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        target: [debian-pg15, alpine-pg15]
+        target: ${{ fromJson(needs.setup.outputs.docker_targets) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

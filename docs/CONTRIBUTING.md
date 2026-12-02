@@ -70,8 +70,8 @@ Docker tests verify the plugin works on different Linux distributions. Set `GITH
 docker buildx bake
 
 # Build specific target
-docker buildx bake debian-pg14
-docker run --rm mise-postgres-debian-pg14
+docker buildx bake debian-pg<major>
+docker run --rm mise-postgres-debian-pg<major>
 
 # View all available targets
 docker buildx bake --print
@@ -140,7 +140,7 @@ MISE_DEBUG=1 mise install postgres-binary:postgres@14.20.0 2>&1 | tee debug.log
 
 ```sh
 docker buildx prune -f
-docker buildx bake --no-cache debian-pg14
+docker buildx bake --no-cache debian-pg<major>
 ```
 
 ## Commits and Versioning

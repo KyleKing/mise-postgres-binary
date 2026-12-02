@@ -18,42 +18,27 @@ echo "=== mise-postgres-binary Docker Tests ==="
 echo "Target: $FILTER"
 echo ""
 
-build_and_test() {
-    local target="$1"
-    local image_name="mise-postgres-${target}"
-
-    echo "--- Building: $target ---"
-    if ! docker buildx bake "$target"; then
-        echo "FAIL: Build failed for $target"
-        return 1
-    fi
-
-    echo "--- Testing: $target ---"
-    if docker run --rm "$image_name"; then
-        echo "PASS: $target"
-        return 0
-    else
-        echo "FAIL: Test failed for $target"
-        return 1
-    fi
+resolve_targets() {
+    docker buildx bake --print "$1" 2>/dev/null | jq -r '.target | keys[]'
 }
 
 build_and_test_group() {
     local group="$1"
-    shift
-    local targets=("$@")
+    local targets=()
+    while IFS= read -r target; do
+        targets+=("$target")
+    done < <(resolve_targets "$group")
 
-    echo "=== Building group: $group ==="
+    echo "=== Building: $group ==="
     if ! docker buildx bake "$group"; then
-        echo "FAIL: Build failed for group $group"
+        echo "FAIL: Build failed for $group"
         return 1
     fi
 
     local failed=0
     for target in "${targets[@]}"; do
-        local image_name="mise-postgres-${target}"
         echo "--- Testing: $target ---"
-        if docker run --rm "$image_name"; then
+        if docker run --rm "mise-postgres-${target}"; then
             echo "PASS: $target"
         else
             echo "FAIL: $target"
@@ -65,36 +50,7 @@ build_and_test_group() {
 }
 
 FAILED=0
-
-case "$FILTER" in
-    debian)
-        build_and_test_group debian debian-pg14 debian-pg16 debian-pg18 || FAILED=1
-        ;;
-    alpine)
-        build_and_test_group alpine alpine-pg14 alpine-pg18 || FAILED=1
-        ;;
-    arm64)
-        build_and_test_group arm64 debian-arm64-pg14 alpine-arm64-pg14 || FAILED=1
-        ;;
-    ci)
-        build_and_test_group ci debian-pg14 alpine-pg14 || FAILED=1
-        ;;
-    default)
-        build_and_test_group default \
-            debian-pg14 debian-pg16 debian-pg18 \
-            alpine-pg14 alpine-pg18 || FAILED=1
-        ;;
-    all)
-        build_and_test_group all \
-            debian-pg14 debian-pg16 debian-pg18 \
-            alpine-pg14 alpine-pg18 \
-            debian-arm64-pg14 alpine-arm64-pg14 || FAILED=1
-        ;;
-    *)
-        # Assume it's a specific target
-        build_and_test "$FILTER" || FAILED=1
-        ;;
-esac
+build_and_test_group "$FILTER" || FAILED=1
 
 echo ""
 if [ "$FAILED" -eq 0 ]; then

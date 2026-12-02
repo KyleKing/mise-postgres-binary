@@ -4,17 +4,25 @@
 #   docker buildx bake                    # Build all default targets
 #   docker buildx bake --print            # Show resolved configuration
 #   docker buildx bake debian             # Build all debian targets
-#   docker buildx bake alpine-pg15        # Build specific target
+#   docker buildx bake alpine-pg<major>        # Build specific target
 #   docker buildx bake --set *.platform=linux/arm64  # Override platform
 #
 # To build and run tests:
-#   docker buildx bake debian-pg15 && docker run --rm mise-postgres-debian-pg15
+#   docker buildx bake debian-pg<major> && docker run --rm mise-postgres-debian-pg<major>
 
 variable "PG_VERSIONS" {
   default = {
     pg15 = "15.20.0"
     pg19 = "19.0.0"
   }
+}
+
+variable "PG_KEYS" {
+  default = keys(PG_VERSIONS)
+}
+
+variable "PG_OLDEST" {
+  default = PG_KEYS[0]
 }
 
 variable "PLATFORMS" {
@@ -58,53 +66,49 @@ target "_alpine" {
 }
 
 group "debian" {
-  targets = ["debian-pg15", "debian-pg19"]
+  targets = [for pg in PG_KEYS : "debian-${pg}"]
 }
 
-target "debian-pg15" {
+target "debian_pg" {
+  name     = "debian-${pg}"
+  matrix   = { pg = PG_KEYS }
   inherits = ["_debian"]
-  args     = { POSTGRES_VERSION = PG_VERSIONS.pg15 }
-  tags     = [make_tag("debian", "pg15", "amd64")]
-}
-
-target "debian-pg19" {
-  inherits = ["_debian"]
-  args     = { POSTGRES_VERSION = PG_VERSIONS.pg19 }
-  tags     = [make_tag("debian", "pg19", "amd64")]
+  args     = { POSTGRES_VERSION = PG_VERSIONS[pg] }
+  tags     = [make_tag("debian", pg, "amd64")]
 }
 
 group "alpine" {
-  targets = ["alpine-pg15", "alpine-pg19"]
+  targets = [for pg in PG_KEYS : "alpine-${pg}"]
 }
 
-target "alpine-pg15" {
+target "alpine_pg" {
+  name     = "alpine-${pg}"
+  matrix   = { pg = PG_KEYS }
   inherits = ["_alpine"]
-  args     = { POSTGRES_VERSION = PG_VERSIONS.pg15 }
-  tags     = [make_tag("alpine", "pg15", "amd64")]
-}
-
-target "alpine-pg19" {
-  inherits = ["_alpine"]
-  args     = { POSTGRES_VERSION = PG_VERSIONS.pg19 }
-  tags     = [make_tag("alpine", "pg19", "amd64")]
+  args     = { POSTGRES_VERSION = PG_VERSIONS[pg] }
+  tags     = [make_tag("alpine", pg, "amd64")]
 }
 
 group "arm64" {
-  targets = ["debian-arm64-pg15", "alpine-arm64-pg15"]
+  targets = ["debian-arm64-${PG_OLDEST}", "alpine-arm64-${PG_OLDEST}"]
 }
 
-target "debian-arm64-pg15" {
+target "debian_arm64_pg" {
+  name      = "debian-arm64-${pg}"
+  matrix    = { pg = [PG_OLDEST] }
   inherits  = ["_debian"]
-  args      = { POSTGRES_VERSION = PG_VERSIONS.pg15 }
+  args      = { POSTGRES_VERSION = PG_VERSIONS[pg] }
   platforms = [PLATFORMS.arm64]
-  tags      = [make_tag("debian", "pg15", "arm64")]
+  tags      = [make_tag("debian", pg, "arm64")]
 }
 
-target "alpine-arm64-pg15" {
+target "alpine_arm64_pg" {
+  name      = "alpine-arm64-${pg}"
+  matrix    = { pg = [PG_OLDEST] }
   inherits  = ["_alpine"]
-  args      = { POSTGRES_VERSION = PG_VERSIONS.pg15 }
+  args      = { POSTGRES_VERSION = PG_VERSIONS[pg] }
   platforms = [PLATFORMS.arm64]
-  tags      = [make_tag("alpine", "pg15", "arm64")]
+  tags      = [make_tag("alpine", pg, "arm64")]
 }
 
 group "default" {
@@ -116,5 +120,5 @@ group "all" {
 }
 
 group "ci" {
-  targets = ["debian-pg15", "alpine-pg15"]
+  targets = ["debian-${PG_OLDEST}", "alpine-${PG_OLDEST}"]
 }
