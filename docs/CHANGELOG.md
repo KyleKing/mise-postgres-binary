@@ -1,3 +1,9 @@
+## 0.3.5 (2026-12-02)
+
+### Fix
+
+- **ci**: satisfy actionlint in the versions step
+
 ## 0.3.4 (2026-12-02)
 
 ### Fix
