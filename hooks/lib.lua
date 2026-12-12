@@ -48,9 +48,22 @@ function M.find_asset_api_url(release, asset_name)
 end
 
 local EXTENSIONS = {
+    pg_cron = {
+        control = "pg_cron",
+        repo = "https://github.com/citusdata/pg_cron.git",
+        tag_prefix = "v",
+        commits = { ["1.6.7"] = "465b38c737f584d520229f5a1d69d1d44649e4e5" },
+    },
+    pg_repack = {
+        control = "pg_repack",
+        repo = "https://github.com/reorg/pg_repack.git",
+        tag_prefix = "ver_",
+        commits = { ["1.5.3"] = "6902ab313aeb49227867087dca99cf107f7be23b" },
+    },
     pgvector = {
         control = "vector",
         repo = "https://github.com/pgvector/pgvector.git",
+        tag_prefix = "v",
         commits = { ["0.8.2"] = "cab9da72c04353f143bb06b42ab70a403daac64a" },
     },
 }
@@ -92,7 +105,14 @@ function M.resolve_extension(spec)
         table.sort(known)
         return nil, string.format("Unsupported %s version %s (supported: %s)", name, version, table.concat(known, ", "))
     end
-    return { name = name, version = version, repo = extension.repo, commit = commit, control = extension.control }
+    return {
+        name = name,
+        version = version,
+        repo = extension.repo,
+        tag = extension.tag_prefix .. version,
+        commit = commit,
+        control = extension.control,
+    }
 end
 
 --- @param extension table Result of resolve_extension
@@ -103,18 +123,26 @@ function M.build_extension_script(extension, install_path)
         "set -eu",
         'work="$(mktemp -d)"',
         "trap 'rm -rf \"$work\"' EXIT",
-        string.format('git clone --quiet --depth 1 --branch "v%s" "%s" "$work/src"', extension.version, extension.repo),
+        string.format('git clone --quiet --depth 1 --branch "%s" "%s" "$work/src"', extension.tag, extension.repo),
         'actual="$(git -C "$work/src" rev-parse HEAD)"',
         string.format(
-            'if [ "$actual" != "%s" ]; then echo "%s v%s resolved to $actual, expected %s" >&2; exit 1; fi',
+            'if [ "$actual" != "%s" ]; then echo "%s resolved to $actual, expected %s" >&2; exit 1; fi',
             extension.commit,
-            extension.name,
-            extension.version,
+            extension.tag,
             extension.commit
         ),
         'if [ "$(uname -s)" = Darwin ]; then',
         '  sdk="$(xcrun --show-sdk-path)"',
-        '  set -- "OPTFLAGS=" "CPPFLAGS=-isysroot $sdk" "LDFLAGS=-isysroot $sdk"',
+        '  cppflags="-isysroot $sdk"',
+        '  ldflags="-isysroot $sdk"',
+        "  if command -v brew >/dev/null 2>&1; then",
+        "    for formula in lz4 openssl@3 readline zstd; do",
+        '      prefix="$(brew --prefix "$formula" 2>/dev/null)" || continue',
+        '      cppflags="$cppflags -I$prefix/include"',
+        '      ldflags="$ldflags -L$prefix/lib"',
+        "    done",
+        "  fi",
+        '  set -- "OPTFLAGS=" "CPPFLAGS=$cppflags" "LDFLAGS=$ldflags"',
         "else",
         '  set -- "OPTFLAGS="',
         "fi",

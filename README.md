@@ -60,13 +60,15 @@ Opt in to building a pinned extension into the install. This needs `git`, `make`
 "postgres-binary:postgres" = { version = "17.10.0", extensions = ["pgvector@0.8.2"] }
 ```
 
-Supported: `pgvector@0.8.2`. The plugin checks the cloned tag against a commit hash pinned in [hooks/lib.lua](hooks/lib.lua). On macOS the build passes `-isysroot` because the prebuilt server records an SDK the machine may not have.
+Supported: `pg_cron@1.6.7`, `pg_repack@1.5.3` (also installs the `pg_repack` client into `bin/`), and `pgvector@0.8.2`. On Linux, pg_repack links against readline, zlib, OpenSSL, lz4, and zstd, so install their `-dev` packages. The plugin checks the cloned tag against a commit hash pinned in [hooks/lib.lua](hooks/lib.lua). On macOS the build passes `-isysroot` because the prebuilt server records an SDK the machine may not have.
 
 mise skips a version that is already installed, so changing `extensions` does not rebuild it. Run `mise install --force postgres-binary:postgres` to rebuild.
 
 ### Database Initialization
 
 The plugin automatically runs `initdb` on first installation, creating a database cluster in `$PGDATA`.
+
+Set `MISE_POSTGRES_BINARY_SKIP_INITDB=1` to skip it, for example in a Docker build that runs as root (`initdb` refuses to run as root) and should not bake a data directory into the image.
 
 ### Version Caching
 

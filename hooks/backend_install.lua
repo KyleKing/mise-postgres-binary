@@ -441,6 +441,11 @@ local function initialize_pgdata(install_path)
         return
     end
 
+    if os.getenv("MISE_POSTGRES_BINARY_SKIP_INITDB") == "1" then
+        print("Skipping initdb (MISE_POSTGRES_BINARY_SKIP_INITDB=1)")
+        return
+    end
+
     print(string.format("Initializing PostgreSQL data directory at: %s", pgdata_dir))
 
     local initdb_bin = install_path .. path_sep .. "bin" .. path_sep .. "initdb"

@@ -132,7 +132,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-mise-plugin
 
-      - name: Install PostgreSQL with pgvector
+      - name: Install pg_repack build dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get install -y --no-install-recommends libreadline-dev zlib1g-dev libssl-dev liblz4-dev libzstd-dev
+
+      - name: Install PostgreSQL with extensions
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PG_VERSION: ${{ needs.setup.outputs.oldest_version }}
@@ -140,7 +144,7 @@ jobs:
           mkdir "$RUNNER_TEMP/ext" && cd "$RUNNER_TEMP/ext"
           cat > mise.toml <<EOF
           [tools]
-          "postgres-binary:postgres" = { version = "$PG_VERSION", extensions = ["pgvector@0.8.2"] }
+          "postgres-binary:postgres" = { version = "$PG_VERSION", extensions = ["pgvector@0.8.2", "pg_cron@1.6.7", "pg_repack@1.5.3"] }
           EOF
           mise trust
           mise install
@@ -149,11 +153,15 @@ jobs:
         working-directory: ${{ runner.temp }}/ext
         run: |
           eval "$(mise activate bash)"
-          pg_ctl start -D "$PGDATA" -l "$RUNNER_TEMP/pg.log" -w
+          pg_ctl start -D "$PGDATA" -o "-c shared_preload_libraries=pg_cron" -l "$RUNNER_TEMP/pg.log" -w
           psql -v ON_ERROR_STOP=1 postgres <<SQL
           CREATE EXTENSION vector;
+          CREATE EXTENSION pg_cron;
+          CREATE EXTENSION pg_repack;
           SELECT '[1,2,3]'::vector <-> '[1,2,4]'::vector;
+          CREATE TABLE repack_me (id int PRIMARY KEY);
           SQL
+          pg_repack -t repack_me postgres
           pg_ctl stop -D "$PGDATA" -m fast
 
   test-docker:
