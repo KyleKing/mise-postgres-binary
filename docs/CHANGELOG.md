@@ -1,3 +1,9 @@
+## 0.4.0 (2026-12-12)
+
+### Feat
+
+- Add pg_cron and pg_repack extensions and a skip-initdb switch
+
 ## 0.3.7 (2026-12-02)
 
 ### Fix
