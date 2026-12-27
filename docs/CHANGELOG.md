@@ -1,3 +1,9 @@
+## 0.4.1 (2026-12-27)
+
+### Fix
+
+- **ci**: pin commitizen-action by sha
+
 ## 0.4.0 (2026-12-12)
 
 ### Feat
