@@ -22,12 +22,14 @@ local function actionPin(action: String): Config.Site = new {
   pattern = #"\#(action)@([0-9a-f]{40} # v[\d.]+)"#
 }
 
+local function actionPinTwice(action: String): Config.Site = (actionPin(action)) { expect = 2 }
+
 tools = new {
   ["checkout"] = new {
     resolver = "github-action"
     resolverName = "actions/checkout"
     sites = new {
-      actionPin("actions/checkout")
+      actionPinTwice("actions/checkout")
       new Config.Site { file = ".github/workflows/bump_version.yml"; pattern = #"actions/checkout@([0-9a-f]{40} # v[\d.]+|v[\d.]+)"# }
       new Config.Site { file = ".github/workflows/ci.yml"; pattern = #"actions/checkout@([0-9a-f]{40} # v[\d.]+|v[\d.]+)"# }
       new Config.Site { file = ".github/workflows/ci.yml"; pattern = #"actions/checkout@([0-9a-f]{40} # v[\d.]+|v[\d.]+)"# }
@@ -57,14 +59,14 @@ tools = new {
     resolver = "github-action"
     resolverName = "kyleking/doneram"
     sites = new {
-      actionPin("kyleking/doneram")
+      actionPinTwice("kyleking/doneram")
     }
   }
   ["mise-action"] = new {
     resolver = "github-action"
     resolverName = "jdx/mise-action"
     sites = new {
-      actionPin("jdx/mise-action")
+      actionPinTwice("jdx/mise-action")
       new Config.Site { file = ".github/workflows/ci.yml"; pattern = #"jdx/mise\-action@([0-9a-f]{40} # v[\d.]+|v[\d.]+)"# }
       new Config.Site { file = ".github/workflows/sync-postgres-versions.yml"; pattern = #"jdx/mise\-action@([0-9a-f]{40} # v[\d.]+|v[\d.]+)"# }
     }
@@ -80,7 +82,7 @@ tools = new {
   ["doneram-version"] = new {
     resolver = "github-release"
     resolverName = "kyleking/doneram"
-    sites = new { new Config.Site { file = freshnessYml; pattern = #"version: v([\d.]+)"# } }
+    sites = new { new Config.Site { file = freshnessYml; pattern = #"version: v([\d.]+)"#; expect = 2 } }
   }
   ["cache"] = new {
     resolver = "github-action"
