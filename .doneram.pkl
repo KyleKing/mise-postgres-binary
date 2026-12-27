@@ -10,6 +10,8 @@
 amends "package://github.com/kyleking/doneram/releases/download/v3.2.4/doneram@3.2.4#/Config.pkl"
 import "package://github.com/kyleking/doneram/releases/download/v3.2.4/doneram@3.2.4#/Config.pkl"
 
+validate = "mise run lint && mise run test"
+
 local freshnessYml = ".github/workflows/freshness.yml"
 
 /// A `uses: owner/repo@<sha> # <tag>` GitHub Action pin, one capture group
