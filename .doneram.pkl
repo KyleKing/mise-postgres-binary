@@ -40,6 +40,16 @@ tools = new {
       new Config.Site { file = ".github/workflows/sync-postgres-versions.yml"; pattern = #"actions/checkout@([0-9a-f]{40} # v[\d.]+|v[\d.]+)"# }
     }
   }
+  ["commitizen-action"] = new {
+    resolver = "github-branch"
+    resolverName = "commitizen-tools/commitizen-action@master"
+    sites = new {
+      new Config.Site {
+        file = ".github/workflows/bump_version.yml"
+        pattern = #"commitizen-tools/commitizen-action@([0-9a-f]{40} # master|[0-9a-f]{40}|master)"#
+      }
+    }
+  }
   ["create-github-app-token"] = new {
     resolver = "github-action"
     resolverName = "actions/create-github-app-token"
