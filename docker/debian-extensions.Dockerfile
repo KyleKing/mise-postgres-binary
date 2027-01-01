@@ -1,6 +1,6 @@
 # Installs PostgreSQL with extensions as root with initdb skipped, then runs it as a non-root user
 # Usage: docker build -f docker/debian-extensions.Dockerfile -t mise-postgres-extensions . && docker run --rm mise-postgres-extensions
-FROM debian:trixie-slim
+FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
@@ -16,7 +16,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     zlib1g-dev \
     && rm -rf /var/lib/apt/lists/*
 
-COPY --from=jdxcode/mise:latest /usr/local/bin/mise /usr/local/bin/mise
+COPY --from=jdxcode/mise:latest@sha256:dd4b1599cfb3b0d7c06ce8bb91e1bae6d54a871c9734daab45143dfcd176f8b9 /usr/local/bin/mise /usr/local/bin/mise
 
 ENV MISE_DATA_DIR=/opt/mise \
     MISE_TRUSTED_CONFIG_PATHS=/opt/pg \
